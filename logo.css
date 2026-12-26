@@ -1,0 +1,38 @@
+.logo{
+  width:110px !important;
+  height:110px !important;
+  aspect-ratio:1/1 !important;
+  object-fit:cover !important;
+  border-radius:24px !important;
+  display:block !important;
+  background:#000 !important;
+  margin:0 !important;
+}
+.logoImg{
+  width:110px !important;
+  height:110px !important;
+  aspect-ratio:1/1 !important;
+  object-fit:cover !important;
+  border-radius:24px !important;
+  display:block !important;
+  background:#000 !important;
+  margin:0 !important;
+}
+.logoRow{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:12px !important;
+  width:100% !important;
+}
+.logoName{
+  font-size:28px !important;
+  font-weight:900 !important;
+  color:#ffd400 !important;
+  font-family:Arial,sans-serif !important;
+  margin:0 !important;
+  line-height:1 !important;
+}
+.logoName span{
+  color:#38d6f5 !important;
+}

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskHive - Admin Panel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#07090b;color:#fff;padding:12px 10px 90px}
+.wrap{max-width:440px;margin:0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.stat{background:#121a25;border:1px solid #263242;border-radius:16px;padding:14px}
+.stat span{color:#7dd3fc;font-size:12px}
+.stat b{font-size:25px;display:block;margin-top:6px;color:#fef08a}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.tab{border:1px solid #263242;background:#121a25;color:#cbd5e1;padding:10px 14px;border-radius:999px;white-space:nowrap;cursor:pointer;font-size:13px}
+.tab.active{background:#ffd400;color:#111;font-weight:900}
+.card{background:#131c28;border:1px solid #263242;border-radius:18px;padding:14px;margin-bottom:12px}
+label{color:#38bdf8;font-size:12px;font-weight:700;display:block;margin:11px 0 6px}
+input,select,textarea{width:100%;background:#0b1017;border:1px solid #263242;border-radius:11px;padding:12px;color:#fff;font-size:14px}
+.btn{width:100%;border:none;border-radius:14px;background:linear-gradient(180deg,#ffe45c,#ffc400);color:#111;font-weight:900;font-size:15px;padding:14px;cursor:pointer;margin-top:14px}
+.btn2{border:none;border-radius:10px;padding:8px 12px;font-weight:900;font-size:12px;cursor:pointer}
+.green{background:#22c55e;color:#fff}.red{background:#ef4444;color:#fff}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0b1017;border:1px solid #263242;border-radius:14px;padding:12px;margin-bottom:10px}
+.item p{color:#7dd3fc;font-size:12px;margin-top:3px}
+.empty{text-align:center;color:#7dd3fc;padding:20px}
+.hidden{display:none}
+.msg{position:fixed;left:16px;right:16px;top:18px;max-width:420px;margin:0 auto;background:#0d1015;border:2px solid #ffc400;border-radius:15px;padding:14px;font-weight:700;text-align:center;z-index:10001;display:none}
+.msg.show{display:block}
+.loginBg{position:fixed;inset:0;background:#07090b;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginBox{background:#121a25;border:1px solid #263242;border-radius:18px;padding:22px;width:100%;max-width:320px;text-align:center}
+</style>
+</head>
+<body>
+<div class="msg" id="msg"></div>
+
+<div id="adminLogin" class="loginBg">
+  <div class="loginBox">
+    <h2 style="color:#ffd400;margin-bottom:5px">Admin Login</h2>
+    <p style="color:#7dd3fc;font-size:13px;margin-bottom:16px">Only for Owner</p>
+    <input id="adminEmail" type="email" placeholder="Admin Email" style="margin-bottom:10px">
+    <input id="adminPass" type="password" placeholder="Password">
+    <button class="btn" onclick="checkAdmin()">Login</button>
+    <p id="passError" style="color:#ef4444;font-size:13px;margin-top:10px;display:none"></p>
+  </div>
+</div>
+
+<div class="wrap">
+  <h2>Admin Panel 👑</h2>
+  <div class="stats">
+    <div class="stat"><span>👥 Total Users</span><b id="totalUsers">0</b></div>
+    <div class="stat"><span>📋 Total Tasks</span><b id="totalTasks">0</b></div>
+    <div class="stat"><span>◷ Pending Withdraw</span><b id="pendingCount">0</b></div>
+    <div class="stat"><span>💰 Total Paid</span><b id="totalPaid">Rs 0</b></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('tasks',this)">Tasks</button>
+    <button class="tab" onclick="showTab('users',this)">Users</button>
+    <button class="tab" onclick="showTab('withdraw',this)">Withdrawals</button>
+  </div>
+
+  <div id="tab-tasks">
+    <div class="card"><h2>Add New Task +</h2>
+      <label>Task Title *</label><input id="taskTitle" placeholder="e.g. Watch a 30s video">
+      <label>Description</label><textarea id="taskDesc" rows="2"></textarea>
+      <label>Reward Points *</label><input id="taskPts" type="number" placeholder="50">
+      <label>Category</label>
+      <select id="taskCat"><option value="video">Video</option><option value="survey">Survey</option><option value="social">Social</option><option value="app">App</option><option value="other">Other</option></select>
+      <label>Task Link</label><input id="taskLink" placeholder="https://...">
+      <button class="btn" onclick="addTask()">Publish Task</button>
+    </div>
+    <div class="card"><h2>All Tasks</h2><div id="taskList"><div class="empty">Loading...</div></div></div>
+  </div>
+
+  <div id="tab-users" class="hidden">
+    <div class="card"><h2>All Users</h2><div id="userList"><div class="empty">Loading...</div></div></div>
+  </div>
+
+  <div id="tab-withdraw" class="hidden">
+    <div class="card"><h2>Pending Withdrawals</h2><div id="withdrawList"><div class="empty">Loading...</div></div></div>
+  </div>
+  <button class="btn" style="background:#334155;color:#fff" onclick="logout()">Logout</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== YAHAN APNA firebaseConfig DALO (user wali app se copy kar ke) =====
+const firebaseConfig = {
+  apiKey: "YAHAN_APNI_API_KEY",
+  authDomain: "YAHAN_APNA_DOMAIN",
+  projectId: "YAHAN_APNA_PROJECT_ID",
+  storageBucket: "YAHAN_APNA_BUCKET",
+  messagingSenderId: "YAHAN_APNA_SENDER_ID",
+  appId: "YAHAN_APNI_APP_ID"
+};
+// ========================================================================
+
+let ADMIN_PASSWORD = "1029";
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let msgTimer;
+function showMsg(t){let b=document.getElementById('msg');b.textContent=t;b.classList.add('show');clearTimeout(msgTimer);msgTimer=setTimeout(()=>b.classList.remove('show'),2600);}
+
+
+function logout(){auth.signOut();}
+
+auth.onAuthStateChanged(user=>{
+  if(user && user.uid===ADMIN_UID){
+    document.getElementById('adminLogin').style.display='none';
+    showMsg('Welcome Admin');
+    loadAll();
+  }else{
+    document.getElementById('adminLogin').style.display='flex';
+    if(user){
+      let err=document.getElementById('passError');
+      err.textContent='Ye account admin nahi hai!';
+      err.style.display='block';
+      auth.signOut();
+    }
+  }
+});
+
+function showTab(name,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['tasks','users','withdraw'].forEach(n=>document.getElementById('tab-'+n).classList.toggle('hidden',n!==name));
+}
+
+function loadAll(){ loadTasks(); loadUsers(); loadWithdraws(); }
+
+function loadTasks(){
+  db.collection('tasks').onSnapshot(snap=>{
+    document.getElementById('totalTasks').textContent=snap.size;
+    let html='';
+    snap.forEach(doc=>{
+      let t=doc.data();
+      html+=`<div class="item"><div><b>${t.title||''}</b><p>${t.category||t.cat||''} - ${t.points||t.pts||0} pts</p></div><button class="btn2 red" onclick="deleteTask('${doc.id}')">Delete</button></div>`;
+    });
+    document.getElementById('taskList').innerHTML=html||'<div class="empty">No tasks yet.</div>';
+  });
+}
+function addTask(){
+  let title=document.getElementById('taskTitle').value.trim();
+  if(!title){showMsg('Task Title likho');return;}
+  db.collection('tasks').add({
+    title:title,
+    description:document.getElementById('taskDesc').value.trim(),
+    points:Number(document.getElementById('taskPts').value||50),
+    category:document.getElementById('taskCat').value,
+    link:document.getElementById('taskLink').value.trim(),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  }).then(()=>{showMsg('Task publish ho gaya');document.getElementById('taskTitle').value='';})
+    .catch(e=>showMsg('Error: '+e.message));
+}
+function deleteTask(id){db.collection('tasks').doc(id).delete().then(()=>showMsg('Task delete ho gaya'));}
+
+function loadUsers(){
+  db.collection('users').onSnapshot(snap=>{
+    document.getElementById('totalUsers').textContent=snap.size;
+    let html='';
+    snap.forEach(doc=>{
+      let u=doc.data();
+      html+=`<div class="item"><div><b>${u.name||u.email||doc.id}</b><p>${u.email||''}</p></div><div style="color:#ffd400;font-weight:900">${u.points||0} pts<br>Rs ${u.balance||0}</div></div>`;
+    });
+    document.getElementById('userList').innerHTML=html||'<div class="empty">No users yet.</div>';
+  });
+}
+
+function loadWithdraws(){
+  db.collection('withdrawals').where('status','==','pending').onSnapshot(snap=>{
+    document.getElementById('pendingCount').textContent=snap.size;
+    let html='';
+    snap.forEach(doc=>{
+      let w=doc.data();
+      html+=`<div class="item"><div><b>Rs ${w.amount||0}</b><p>${w.method||''} - ${w.number||''}<br>User: ${w.userId||''}</p></div><div><button class="btn2 green" onclick="approveWithdraw('${doc.id}')">Approve</button> <button class="btn2 red" onclick="rejectWithdraw('${doc.id}')">Reject</button></div></div>`;
+    });
+    document.getElementById('withdrawList').innerHTML=html||'<div class="empty">No pending requests.</div>';
+  });
+  db.collection('withdrawals').where('status','==','approved').onSnapshot(snap=>{
+    let total=0; snap.forEach(doc=>total+=Number(doc.data().amount||0));
+    document.getElementById('totalPaid').textContent='Rs '+total;
+  });
+}
+function approveWithdraw(id){
+  db.collection('withdrawals').doc(id).update({status:'approved'}).then(()=>showMsg('Approved'));
+}
+function rejectWithdraw(id){
+  db.collection('withdrawals').doc(id).get().then(doc=>{
+    let w=doc.data();
+    let refundPts=Math.round(Number(w.amount||0)*10);
+    db.collection('users').doc(w.userId).update({
+      points:<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskHive - Admin Panel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#07090b;color:#fff;padding:12px 10px 90px}
+.wrap{max-width:440px;margin:0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.stat{background:#121a25;border:1px solid #263242;border-radius:16px;padding:14px}
+.stat span{color:#7dd3fc;font-size:12px}
+.stat b{font-size:25px;display:block;margin-top:6px;color:#fef08a}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.tab{border:1px solid #263242;background:#121a25;color:#cbd5e1;padding:10px 14px;border-radius:999px;white-space:nowrap;cursor:pointer;font-size:13px}
+.tab.active{background:#ffd400;color:#111;font-weight:900}
+.card{background:#131c28;border:1px solid #263242;border-radius:18px;padding:14px;margin-bottom:12px}
+label{color:#38bdf8;font-size:12px;font-weight:700;display:block;margin:11px 0 6px}
+input,select,textarea{width:100%;background:#0b1017;border:1px solid #263242;border-radius:11px;padding:12px;color:#fff;font-size:14px}
+.btn{width:100%;border:none;border-radius:14px;background:linear-gradient(180deg,#ffe45c,#ffc400);color:#111;font-weight:900;font-size:15px;padding:14px;cursor:pointer;margin-top:14px}
+.btn2{border:none;border-radius:10px;padding:8px 12px;font-weight:900;font-size:12px;cursor:pointer}
+.green{background:#22c55e;color:#fff}.red{background:#ef4444;color:#fff}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0b1017;border:1px solid #263242;border-radius:14px;padding:12px;margin-bottom:10px}
+.item p{color:#7dd3fc;font-size:12px;margin-top:3px}
+.empty{text-align:center;color:#7dd3fc;padding:20px}
+.hidden{display:none}
+.msg{position:fixed;left:16px;right:16px;top:18px;max-width:420px;margin:0 auto;background:#0d1015;border:2px solid #ffc400;border-radius:15px;padding:14px;font-weight:700;text-align:center;z-index:10001;display:none}
+.msg.show{display:block}
+.loginBg{position:fixed;inset:0;background:#07090b;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginBox{background:#121a25;border:1px solid #263242;border-radius:18px;padding:22px;width:100%;max-width:320px;text-align:center}
+</style>
+</head>
+<body>
+<div class="msg" id="msg"></div>
+
+<div id="adminLogin" class="loginBg">
+  <div class="loginBox">
+    <h2 style="color:#ffd400;margin-bottom:5px">Admin Login</h2>
+    <p style="color:#7dd3fc;font-size:13px;margin-bottom:16px">Only for Owner</p>
+    <input id="adminEmail" type="email" placeholder="Admin Email" style="margin-bottom:10px">
+    <input id="adminPass" type="password" placeholder="Password">
+    <button class="btn" onclick="checkAdmin()">Login</button>
+    <p id="passError" style="color:#ef4444;font-size:13px;margin-top:10px;display:none"></p>
+  </div>
+</div>
+
+<div class="wrap">
+  <h2>Admin Panel 👑</h2>
+  <div class="stats">
+    <div class="stat"><span>👥 Total Users</span><b id="totalUsers">0</b></div>
+    <div class="stat"><span>📋 Total Tasks</span><b id="totalTasks">0</b></div>
+    <div class="stat"><span>◷ Pending Withdraw</span><b id="pendingCount">0</b></div>
+    <div class="stat"><span>💰 Total Paid</span><b id="totalPaid">Rs 0</b></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('tasks',this)">Tasks</button>
+    <button class="tab" onclick="showTab('users',this)">Users</button>
+    <button class="tab" onclick="showTab('withdraw',this)">Withdrawals</button>
+  </div>
+
+  <div id="tab-tasks">
+    <div class="card"><h2>Add New Task +</h2>
+      <label>Task Title *</label><input id="taskTitle" placeholder="e.g. Watch a 30s video">
+      <label>Description</label><textarea id="taskDesc" rows="2"></textarea>
+      <label>Reward Points *</label><input id="taskPts" type="number" placeholder="50">
+      <label>Category</label>
+      <select id="taskCat"><option value="video">Video</option><option value="survey">Survey</option><option value="social">Social</option><option value="app">App</option><option value="other">Other</option></select>
+      <label>Task Link</label><input id="taskLink" placeholder="https://...">
+      <button class="btn" onclick="addTask()">Publish Task</button>
+    </div>
+    <div class="card"><h2>All Tasks</h2><div id="taskList"><div class="empty">Loading...</div></div></div>
+  </div>
+
+  <div id="tab-users" class="hidden">
+    <div class="card"><h2>All Users</h2><div id="userList"><div class="empty">Loading...</div></div></div>
+  </div>
+
+  <div id="tab-withdraw" class="hidden">
+    <div class="card"><h2>Pending Withdrawals</h2><div id="withdrawList"><div class="empty">Loading...</div></div></div>
+  </div>
+  <button class="btn" style="background:#334155;color:#fff" onclick="logout()">Logout</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== YAHAN APNA firebaseConfig DALO (user wali app se copy kar ke) =====
+const firebaseConfig = {
+  apiKey: "YAHAN_APNI_API_KEY",
+  authDomain: "YAHAN_APNA_DOMAIN",
+  projectId: "YAHAN_APNA_PROJECT_ID",
+  storageBucket: "YAHAN_APNA_BUCKET",
+  messagingSenderId: "YAHAN_APNA_SENDER_ID",
+  appId: "YAHAN_APNI_APP_ID"
+};
+// ========================================================================
+
+const ADMIN_UID = "aB3dE7fGhI9jKlMnOpQrStUvWxYz";
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let msgTimer;
+function showMsg(t){let b=document.getElementById('msg');b.textContent=t;b.classList.add('show');clearTimeout(msgTimer);msgTimer=setTimeout(()=>b.classList.remove('show'),2600);}
+
+function checkAdmin(){
+  let email=document.getElementById('adminEmail').value.trim();
+  let pass=document.getElementById('adminPass').value;
+  auth.signInWithEmailAndPassword(email,pass).catch(e=>{
+    let err=document.getElementById('passError');
+    err.textContent='Wrong email or password!';
+    err.style.display='block';
+  });
+}
+function logout(){auth.signOut();}
+
+auth.onAuthStateChanged(user=>{
+  if(user && user.uid===ADMIN_UID){
+    document.getElementById('adminLogin').style.display='none';
+    showMsg('Welcome Admin');
+    loadAll();
+  }else{
+    document.getElementById('adminLogin').style.display='flex';
+    if(user){
+      let err=document.getElementById('passError');
+      err.textContent='Ye account admin nahi hai!';
+      err.style.display='block';
+      auth.signOut();
+    }
+  }
+});
+
+function showTab(name,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['tasks','users','withdraw'].forEach(n=>document.getElementById('tab-'+n).classList.toggle('hidden',n!==name));
+}
+
+function loadAll(){ loadTasks(); loadUsers(); loadWithdraws(); }
+
+function loadTasks(){
+  db.collection('tasks').onSnapshot(snap=>{
+    document.getElementById('totalTasks').textContent=snap.size;
+    let html='';
+    snap.forEach(doc=>{
+      let t=doc.data();
+      html+=`<div class="item"><div><b>${t.title||''}</b><p>${t.category||t.cat||''} - ${t.points||t.pts||0} pts</p></div><button class="btn2 red" onclick="deleteTask('${doc.id}')">Delete</button></div>`;
+    });
+    document.getElementById('taskList').innerHTML=html||'<div class="empty">No tasks yet.</div>';
+  });
+}
+function addTask(){
+  let title=document.getElementById('taskTitle').value.trim();
+  if(!title){showMsg('Task Title likho');return;}
+  db.collection('tasks').add({
+    title:title,
+    description:document.getElementById('taskDesc').value.trim(),
+    points:Number(document.getElementById('taskPts').value||50),
+    category:document.getElementById('taskCat').value,
+    link:document.getElementById('taskLink').value.trim(),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  }).then(()=>{showMsg('Task publish ho gaya');document.getElementById('taskTitle').value='';})
+    .catch(e=>showMsg('Error: '+e.message));
+}
+function deleteTask(id){db.collection('tasks').doc(id).delete().then(()=>showMsg('Task delete ho gaya'));}
+
+function loadUsers(){
+  db.collection('users').onSnapshot(snap=>{
+    document.getElementById('totalUsers').textContent=snap.size;
+    let html='';
+    snap.forEach(doc=>{
+      let u=doc.data();
+      html+=`<div class="item"><div><b>${u.name||u.email||doc.id}</b><p>${u.email||''}</p></div><div style="color:#ffd400;font-weight:900">${u.points||0} pts<br>Rs ${u.balance||0}</div></div>`;
+    });
+    document.getElementById('userList').innerHTML=html||'<div class="empty">No users yet.</div>';
+  });
+}
+
+function loadWithdraws(){
+  db.collection('withdrawals').where('status','==','pending').onSnapshot(snap=>{
+    document.getElementById('pendingCount').textContent=snap.size;
+    let html='';
+    snap.forEach(doc=>{
+      let w=doc.data();
+      html+=`<div class="item"><div><b>Rs ${w.amount||0}</b><p>${w.method||''} - ${w.number||''}<br>User: ${w.userId||''}</p></div><div><button class="btn2 green" onclick="approveWithdraw('${doc.id}')">Approve</button> <button class="btn2 red" onclick="rejectWithdraw('${doc.id}')">Reject</button></div></div>`;
+    });
+    document.getElementById('withdrawList').innerHTML=html||'<div class="empty">No pending requests.</div>';
+  });
+  db.collection('withdrawals').where('status','==','approved').onSnapshot(snap=>{
+    let total=0; snap.forEach(doc=>total+=Number(doc.data().amount||0));
+    document.getElementById('totalPaid').textContent='Rs '+total;
+  });
+}
+function approveWithdraw(id){
+  db.collection('withdrawals').doc(id).update({status:'approved'}).then(()=>showMsg('Approved'));
+}
+function rejectWithdraw(id){
+  db.collection('withdrawals').doc(id).get().then(doc=>{
+    let w=doc.data();
+    let refundPts=Math.round(Number(w.amount||0)*10);
+    db.collection('users').doc(w.userId).update({
+      points:firebase.firestore.FieldValue.increment(refundPts)
+    });
+    return db.collection('withdrawals').doc(id).update({status:'rejected'});
+  }).then(()=>showMsg('Rejected, points wapis ho gaye'));
+}
+</script>
+</body>
+</html>.firestore.FieldValue.increment(refundPts)
+    });
+    return db.collection('withdrawals').doc(id).update({status:'rejected'});
+  }).then(()=>showMsg('Rejected, points wapis ho gaye'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasks</title>
+<link rel="stylesheet" href="logo.css">
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#07090b;color:#fff}
+.phone{max-width:430px;margin:auto;min-height:100vh;padding:18px 16px 90px;background:url('bg.jpg') center/cover no-repeat #07090b}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{font-size:36px;color:#ffd400;}.top p{color:#25d5f2;font-size:14px;margin-top:4px}
+.points{display:flex;align-items:center;gap:8px;background:#171b21;border:1px solid #2a333d;border-radius:30px;padding:7px 12px;white-space:nowrap}
+.points b{font-size:18px}.points span{color:#38d6f5;font-size:14px}
+.coin{width:28px;height:28px;border-radius:50%;background:#ffd400;display:grid;place-items:center;color:#111;font-weight:900}
+.bell{width:44px;height:44px;min-width:44px;border-radius:50%;border:1.5px solid #5b7a8c;display:grid;place-items:center;font-size:20px;background:#10161c}
+.search{margin-top:16px;display:flex;gap:10px;align-items:center;background:#1a2129;border:1px solid #2a333d;border-radius:14px;padding:12px}
+.search input{flex:1;background:none;border:0;outline:none;color:#fff;font-size:16px}
+.search input::placeholder{color:#7fb8c9}
+.filters{display:flex;gap:8px;margin-top:14px;overflow-x:auto;padding-bottom:4px}
+.fbtn{border:1px solid #2a333d;background:#171b21;color:#cbd5e1;padding:9px 14px;border-radius:30px;white-space:nowrap;cursor:pointer;font-size:14px}
+.fbtn.active{background:#ffd400;color:#111;font-weight:900}
+.sec{display:flex;justify-content:space-between;margin:18px 0 12px}
+.sec h2{font-size:21px}.sec a{color:#38d6f5;font-size:15px}
+.task{display:flex;gap:12px;align-items:center;background:#171b21;border:1px solid #2a333d;border-radius:18px;padding:13px;margin-bottom:12px}
+.ticon{width:58px;height:58px;min-width:58px;border-radius:16px;display:grid;place-items:center;font-size:28px}
+.purple{background:#e9d5ff}.pink{background:#ffc9d6}.blue{background:#cfe9ff}.green{background:#d1f0d1}.orange{background:#ffe6c7}
+.task-info{flex:1;min-width:0}.task-info b{font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-info p{color:#7fb8c9;font-size:13px;margin:5px 0}.task-info small{color:#ffd400;font-size:13px;font-weight:700}
+.task-info small i{color:#7fb8c9;font-style:normal;margin-left:8px}
+.start{border:0;background:#ffd400;color:#111;padding:11px 18px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;white-space:nowrap}
+.start.done{background:#22c55e;color:#fff}
+.bonus{margin-top:18px;background:linear-gradient(90deg,#1a1a4a,#0b1a4a);border:1px solid #2a333d;border-radius:20px;padding:16px}
+.bonus-tag{display:inline-block;border:1px solid #38d6f5;color:#38d6f5;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:900}
+.bonus h2{font-size:23px;margin:10px 0 5px}.bonus p{color:#7fb8c9;font-size:13px}
+.days{display:flex;gap:6px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.day{width:28px;height:28px;border-radius:50%;border:1px solid #5b7a8c;display:grid;place-items:center;font-size:12px}
+.day.done{background:#ffd400;color:#111}.day.today{background:#ffd400;color:#111;font-size:16px}
+.claim{border:0;background:#ffd400;color:#111;padding:9px 13px;border-radius:20px;font-weight:900;font-size:13px;cursor:pointer;margin-left:6px}
+.reset{color:#7fb8c9;font-size:12px;margin-top:10px;text-align:right}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#0b0f14;border-top:1px solid #222;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px 10px;z-index:99}
+.nav a{color:#7fb8c9;text-decoration:none;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav svg{width:26px;height:26px;fill:none;stroke:#7fb8c9;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(80px);background:#fff3a3;color:#111;padding:13px 19px;border-radius:15px;font-weight:900;transition:.3s;opacity:0;z-index:99}
+.toast.show{transform:translateX(-50%);opacity:1}
+.emptyTasks{text-align:center;color:#7fb8c9;padding:20px 10px;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <div><h1>Tasks</h1><p>Complete tasks, earn rewards</p></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="points" onclick="location.href='wallet.html'"><span class="coin">⚡</span><b id="pointsTop">0</b><span>pts ›</span></div>
+      <div class="bell">🔔</div>
+    </div>
+  </div>
+  <div class="search"><span>🔍</span><input id="search" placeholder="Search tasks..." oninput="render()"></div>
+  <div class="filters">
+    <button class="fbtn active" onclick="setFilter('all',this)">▦ All</button>
+    <button class="fbtn" onclick="setFilter('survey',this)">📋 Surveys</button>
+    <button class="fbtn" onclick="setFilter('video',this)">▶ Videos</button>
+    <button class="fbtn" onclick="setFilter('app',this)">▦ Apps</button>
+    <button class="fbtn" onclick="setFilter('social',this)">👥 Social</button>
+  </div>
+  <div class="sec"><h2>Available Tasks</h2><a><span id="count">0</span> task ›</a></div>
+  <div id="list"></div>
+  <div class="bonus">
+    <span class="bonus-tag">✦ DAILY BONUS</span>
+    <h2>Claim your daily reward</h2>
+    <p>Come back every day to earn more!</p>
+    <div class="days"><span class="day">M</span><span class="day">T</span><span class="day">W</span><span class="day">T</span><span class="day">F</span><span class="day">S</span><span class="day">S</span><button class="claim" id="claimBtn" onclick="claimBonus()">Claim</button></div>
+    <div class="reset">🕐 Resets in <span id="timer">06:42:18</span></div>
+  </div>
+</div>
+<nav class="nav">
+  <a href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13V10.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="tasks.html"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="M9 10.5l2 2 3.5-3.5"/><path d="M9 14.5h6"/><path d="M9 17.5h6"/></svg>Tasks</a>
+  <a href="wallet.html"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/></svg>Wallet</a>
+  <a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20c1.2-3.5 4-5 7.5-5s6.3 1.5 7.5 5"/></svg>Profile</a>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+// CONNECTED TO ADMIN PANEL - Tasks come from thAdminTasks
+let points=Number(localStorage.getItem('taskhive_points')||0);
+let filter="all";
+function getAdminTasks(){ return JSON.parse(localStorage.getItem('thAdminTasks')||'[]'); }
+function getIcon(cat){
+  if(cat==='video') return ['▶️','pink'];
+  if(cat==='survey') return ['📋','purple'];
+  if(cat==='app') return ['📱','blue'];
+  if(cat==='social') return ['👥','green'];
+  return ['⭐','orange'];
+}
+function render(){
+  let tasks=getAdminTasks();
+  let q=document.getElementById("search").value.toLowerCase();
+  let list=document.getElementById("list");
+  let shown=tasks.map((t,i)=>({...t, realIndex:i})).filter(t=>(filter==="all"||t.cat===filter)&&t .title.toLowerCase().includes(q));
+  document.getElementById("count").textContent=shown.length;
+  if(shown.length===0){
+    list.innerHTML='<div class="emptyTasks">No tasks yet.<br>Admin will add new tasks soon.</div>';
+  }else{
+    list.innerHTML="";
+    shown.forEach(t=>{
+      let isDone=localStorage.getItem("task_done_"+t.realIndex)==="1";
+      let iconInfo=getIcon(t.cat);
+      list.innerHTML+=`<div class="task"><div class="ticon ${iconInfo[1]}">${iconInfo[0]}</div><div class="task-info"><b>${t.title}</b><p>${t.desc||''}</p><small>⚡ +${t.pts} pts <i>🕐 ${t.time||'~5 min'}</i></small></div><button class="start ${isDone?'done':''}" onclick="startTask(${t.realIndex},${t.pts},this)">${isDone?"Done ✓":"Start"}</button></div>`;
+    });
+  }
+  document.getElementById("pointsTop").textContent=points.toLocaleString();
+}
+function setFilter(f,btn){filter=f;document.querySelectorAll(".fbtn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");render();}
+function startTask(i,btn){
+let tasks=getAdminTasks();
+let t=tasks[i];
+if(!t) return;
+if(t.link){ window.open(t.link,'_blank'); }
+points+=t.pts;
+// Done count
+let doneCount = Number(localStorage.getItem('thDoneCount')||0) + 1;
+localStorage.setItem('thDoneCount',doneCount);
+localStorage.setItem("task_done_"+i,"1");
+// TASK DELETE KAR DO
+tasks.splice(i,1);
+localStorage.setItem('thAdminTasks',JSON.stringify(tasks));
+update();
+showMsg(t.title+' completed. + Rs '+(t.rs||t.pts/10).toFixed(2));
+renderTasks();
+}
+function claimBonus(){
+  let bonusPts=Number(localStorage.getItem('thBonusPts')||25);
+  if(localStorage.getItem('thBonusClaimed')==='yes'){toast("Bonus already claimed");return;}
+  localStorage.setItem('thBonusClaimed','yes');
+  points+=bonusPts;
+  localStorage.setItem("taskhive_points",points);
+  localStorage.setItem("thPoints",points);
+  document.getElementById('claimBtn').textContent="Claimed ✓";
+  toast("+"+bonusPts+" pts Daily Bonus! 🎁");
+  render();
+}
+let timer;function toast(m){let el=document.getElementById("toast");el.textContent=m;el.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>el.classList.remove("show"),2600);}
+let sec=6*3600+42*60+18;setInterval(()=>{sec--;if(sec<0)sec=24*3600;let h=String(Math.floor(sec/3600)).padStart(2,"0");let m=String(Math.floor(sec%3600/60)).padStart(2,"0");let s=String(sec%60).padStart(2,"0");document.getElementById("timer").textContent=h+":"+m+":"+s;},1000);
+render();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase.js"></script>
+</body>
+</html>

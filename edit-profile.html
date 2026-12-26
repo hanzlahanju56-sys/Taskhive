@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Profile</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#050607;color:#fff}
+.phone{max-width:430px;margin:auto;min-height:100vh;padding:22px 18px 40px;background:radial-gradient(circle at 88% 4%,#33331a,transparent 34%),radial-gradient(circle at 0% 52%,#162635,transparent 42%),#07090b}
+.top{display:flex;align-items:center;gap:16px}
+.back{width:50px;height:50px;border:1.5px solid #5b7a8c;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#10161c;cursor:pointer;color:#38d6f5}
+h1{font-size:34px;color:#dff8ff}
+.card{margin-top:26px;background:linear-gradient(145deg,#1b2027,#0d1117);border:1px solid #2a333d;border-radius:24px;padding:24px;text-align:center}
+.avatar{width:118px;height:118px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e6e2ff);border:4px solid #ffe45c;display:grid;place-items:center;font-size:64px;font-weight:900;color:#2836d8;box-shadow:0 0 26px #ffd40088;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.change{margin-top:18px;border:1.5px dashed #38d6f5;background:#123a5c55;color:#bffcff;border-radius:15px;padding:15px 22px;font-size:16px;font-weight:900;cursor:pointer}
+label{display:block;font-weight:800;margin:20px 0 8px;text-align:left}
+input{width:100%;padding:15px;border-radius:14px;border:1px solid #2a333d;background:#0d1117;color:#fff3a3;font-size:16px}
+.save{width:100%;margin-top:26px;border:0;border-radius:16px;padding:17px;background:linear-gradient(180deg,#ffe45c,#ffd400);color:#111;font-size:19px;font-weight:900;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(80px);background:#fff3a3;color:#111;padding:14px 20px;border-radius:15px;font-weight:900;transition:.3s;opacity:0;z-index:9}
+.toast.show{transform:translateX(-50%);opacity:1}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <div class="back" onclick="location.href='profile.html'">‹</div>
+    <h1>Edit Profile</h1>
+  </div>
+
+  <div class="card">
+    <div class="avatar" id="avatar">H</div>
+    <button class="change" onclick="document.getElementById('photoInput').click()">🖼️ Change Photo</button>
+    <input type="file" id="photoInput" accept="image/*" hidden>
+
+    <label>Username</label>
+    <input id="editName" placeholder="Apna naam likho">
+
+    <label>Easypaisa Number</label>
+    <input id="editEasy" type="tel" placeholder="03XX XXXXXXX">
+
+    <label>JazzCash Number</label>
+    <input id="editJazz" type="tel" placeholder="03XX XXXXXXX">
+
+    <button class="save" onclick="saveProfile()">Save</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let name = localStorage.getItem("taskhive_name") || "hello";
+
+function showPhoto(){
+  let photo = localStorage.getItem("taskhive_photo");
+  document.getElementById("avatar").innerHTML =
+    photo ? '<img src="' + photo + '">' : name.charAt(0).toUpperCase();
+}
+document.getElementById("editName").value = name;
+document.getElementById("editEasy").value = localStorage.getItem("taskhive_easypaisa") || "";
+document.getElementById("editJazz").value = localStorage.getItem("taskhive_jazzcash") || "";
+showPhoto();
+
+document.getElementById("photoInput").addEventListener("change", function(){
+  let file = this.files[0];
+  if(!file) return;
+  let img = new Image();
+  img.onload = function(){
+    let c = document.createElement("canvas");
+    let s = Math.min(1, 700 / Math.max(img.width, img.height));
+    c.width = img.width * s; c.height = img.height * s;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    try{ localStorage.setItem("taskhive_photo", c.toDataURL("image/jpeg", .75)); }catch(e){}
+    showPhoto();
+    toast("Photo lag gayi ✅");
+  };
+  img.src = URL.createObjectURL(file);
+});
+
+function saveProfile(){
+  let n = document.getElementById("editName").value.trim();
+  if(n){ name = n; localStorage.setItem("taskhive_name", name); }
+  localStorage.setItem("taskhive_easypaisa", document.getElementById("editEasy").value.trim());
+  localStorage.setItem("taskhive_jazzcash", document.getElementById("editJazz").value.trim());
+  showPhoto();
+  toast("Save ho gaya ✅");
+  setTimeout(()=>location.href = "profile.html", 900);
+}
+let timer;
+function toast(msg){
+  let el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(timer);
+  timer = setTimeout(()=>el.classList.remove("show"), 2600);
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase.js"></script>
+</body>
+</html>

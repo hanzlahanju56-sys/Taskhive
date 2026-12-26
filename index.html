@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="se760m3_m6F1yyDT47JWIUCNqyDM9Fv2K7eG61KjV9U" />
+<title>TaskHive - Home</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07090d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TaskHive">
+<link rel="apple-touch-icon" href="logo.jpg">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#07090d}
+iframe{width:100%;height:100%;border:none;display:block;background:#07090d}
+#installBtn{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9999;background:#f5b301;color:#000;border:none;padding:13px 24px;border-radius:30px;font-size:16px;font-weight:bold;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<iframe id="appFrame" src="login.html"></iframe>
+<button id="installBtn">📲 Install App</button>
+<script>
+window.addEventListener('message', function(e){
+  if(e.data && e.data.page){
+    document.getElementById('appFrame').src = e.data.page;
+  }
+  if(e.data && e.data.logout){
+    document.getElementById('appFrame').src = "login.html";
+  }
+});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+let installPrompt = null;
+const btn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  installPrompt = e;
+  btn.style.display = 'block';
+});
+btn.addEventListener('click', async function(){
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  btn.style.display = 'none';
+});
+window.addEventListener('appinstalled', function(){
+  btn.style.display = 'none';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+<link rel="stylesheet" href="logo.css">
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#050607;color:#fff}
+.phone{max-width:430px;margin:auto;min-height:100vh;padding:22px 18px 105px;background:url('bg.jpg') center/cover no-repeat #07090b;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+h1{font-size:34px;color:#dff400;text-shadow:0 0 18px #38d6f588}
+.bell{width:48px;height:48px;border:1.5px solid #5b7a8c;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#10161ccc;position:relative;cursor:pointer}
+.bell.on:after{content:"";position:absolute;top:9px;right:10px;width:9px;height:9px;background:#ff3b30;border-radius:50%}
+.card{margin-top:22px;background:url('bg2.jpg') center/cover no-repeat #0d1117;border:1px solid #2a333d;border-radius:22px;padding:18px;position:relative;overflow:hidden;box-shadow:0 18px 35px #0009;z-index:2}
+.user{display:flex;gap:14px;align-items:center;position:relative;z-index:2}
+.avatar{width:78px;height:78px;min-width:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e6e2ff);border:4px solid #ffe45c;display:grid;place-items:center;font-size:44px;font-weight:900;color:#2836d8;box-shadow:0 0 24px #ffd40088;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.name-row{display:flex;align-items:center;gap:8px}
+.name{font-size:30px;font-weight:900;color:#25d5f2;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.free{border:1px solid #38d6f5;color:#38d6f5;border-radius:20px;padding:3px 8px;font-size:13px;font-weight:900;white-space:nowrap}
+.email{color:#c7eaf5;margin-top:7px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.crown{position:absolute;top:14px;right:16px;font-size:34px;opacity:.45;z-index:1}
+.premium{margin-top:14px;display:flex;justify-content:flex-end;position:relative;z-index:2}
+.premium button{border:0;border-radius:12px;padding:10px 14px;background:#ffd400;color:#111;font-size:16px;font-weight:900;cursor:pointer}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;position:relative;z-index:2}
+.stat{background:#171b21cc;border:1px solid #2a333d;border-radius:18px;padding:14px 4px;text-align:center;min-width:0;overflow:hidden}
+.icon{width:44px;height:44px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:21px}
+.coin{background:#342b16}.wal{background:#123d24}.done{background:#123a5c;color:#25d5f2;font-weight:900}
+.stat h2{color:#fff3a3;font-size:20px;margin-top:10px;white-space:nowrap;overflow:hidden}
+.stat h2 small{color:#38d6f5;font-size:12px}
+.stat p{color:#38d6f5;margin-top:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h3{color:#25d5f2;font-size:22px;margin:24px 0 12px;position:relative;z-index:2}
+.menu{background:#171b21cc;border:1px solid #2a333d;border-radius:20px;overflow:hidden;position:relative;z-index:2}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid #ffffff12}
+.item:last-child{border:0}
+.micon{width:40px;height:40px;min-width:40px;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.purple{background:#2a174d}.blue{background:#123a5c}.pink{background:#3d174d}.grey{background:#263242}
+.item b{font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arrow{color:#38d6f5;font-size:21px}
+.badge{background:#1d3d1d;color:#b6ff5c;border-radius:11px;padding:6px 9px;font-size:14px;font-weight:900;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.badge2{background:#123a5c;color:#38d6f5}
+.logout{width:100%;margin-top:20px;border:0;border-radius:16px;padding:16px;background:linear-gradient(180deg,#ffe45c,#ffd400);color:#111;font-size:20px;font-weight:900;cursor:pointer;position:relative;z-index:2}
+.logout span{color:#e5482e}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#0b0f14f2;border-top:1px solid #263242;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 10px 11px;text-align:center;z-index:5}
+.nav a{text-decoration:none;padding:7px 2px;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.nav img{width:48px;height:48px;object-fit:contain;display:block}
+.nav a.active{background:#ffd400}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(80px);background:#fff3a3;color:#111;padding:13px 19px;border-radius:15px;font-weight:900;transition:.3s;opacity:0;z-index:9;max-width:92%;text-align:center}
+.toast.show{transform:translateX(-50%);opacity:1}
+.logoutBg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:none;place-items:center;padding:20px}
+.logoutBg.show{display:grid}
+.logoutBox{background:#121a25;border:1px solid #263242;border-radius:18px;padding:22px;width:100%;max-width:320px;text-align:center}
+.logoutBox h3{color:#fff;margin:0 0 8px;font-size:21px}
+.logoutBox p{color:#9fb3c8;font-size:14px;margin-bottom:18px}
+.logoutBox .row{display:flex;gap:10px}
+.logoutBox .cancel{flex:1;padding:13px;border-radius:12px;border:1px solid #263242;background:#1a2129;color:#fff;font-weight:700;cursor:pointer}
+.logoutBox .yes{flex:1;padding:13px;border-radius:12px;border:0;background:#ffd400;color:#111;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="top">
+    <h1 data-i18n="profile">Profile</h1>
+    <div class="bell on" id="bell" onclick="bellTap()">🔔</div>
+  </div>
+  <div class="card">
+    <div class="crown">👑</div>
+    <div class="user">
+      <div class="avatar" id="avatar">H</div>
+      <div style="min-width:0">
+        <div class="name-row">
+          <div class="name" id="userName">hello</div>
+          <span class="free">✔ Free</span>
+        </div>
+        <div class="email">✉️ <span id="userEmail">user@example.com</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="icon coin">🪙</div>
+      <h2 class="fit"><span id="points">0</span> <small>pts</small></h2>
+      <p data-i18n="myPoints">My Points</p>
+    </div>
+    <div class="stat">
+      <div class="icon wal">💳</div>
+      <h2 class="fit">Rs <span class="balance">0.00</span></h2>
+      <p data-i18n="balance">Balance</p>
+    </div>
+    <div class="stat">
+      <div class="icon done">✓</div>
+      <h2 class="fit" id="doneCount">0</h2>
+      <p data-i18n="tasksDone">Tasks Done</p>
+    </div>
+  </div>
+  <h3 data-i18n="myAccount">My Account</h3>
+  <div class="menu">
+    <div class="item" onclick="location.href='wallet.html'">
+      <div class="micon purple">💳</div><b data-i18n="myWallet">My Wallet</b>
+      <span class="badge">Rs <span class="balance">0.00</span></span><span class="arrow">›</span>
+    </div>
+    <div class="item" onclick="location.href='tasks.html'">
+      <div class="micon blue">☑️</div><b data-i18n="myTasks">My Tasks</b>
+      <span class="badge badge2"><span id="doneBadge">0</span> <span data-i18n="done">Done</span></span><span class="arrow">›</span>
+    </div>
+    <div class="item" onclick="location.href='edit-profile.html'">
+      <div class="micon pink">✏️</div><b data-i18n="editName">Edit Name</b><span class="arrow">›</span>
+    </div>
+    <div class="item" onclick="location.href='settings.html'">
+      <div class="micon grey">⚙️</div><b data-i18n="settings">Settings</b><span class="arrow">›</span>
+    </div>
+  </div>
+  <button class="logout" onclick="logout()"><span>➜]</span> <span data-i18n="logout">Logout</span></button>
+</div>
+<style>
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#0b0f14;border-top:1px solid #222;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px 10px;z-index:99}
+.nav a{color:#7fb8c9;text-decoration:none;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav svg{width:26px;height:26px;fill:none;stroke:#7fb8c9;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav class="nav">
+  <a href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10.5V20h13V10.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="tasks.html"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="M9 10.5l2 2 3.5-3.5"/><path d="M9 14.5h6"/><path d="M9 17.5h6"/></svg>Tasks</a>
+  <a href="wallet.html"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/></svg>Wallet</a>
+  <a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20c1.2-3.5 4-5 7.5-5s6.3 1.5 7.5 5"/></svg>Profile</a>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="logoutBg" id="logoutBg">
+  <div class="logoutBox">
+    <h3 id="logoutTitle">Logout?</h3>
+    <p>Are you sure you want to logout?</p>
+    <div class="row">
+      <button class="cancel" onclick="hideLogoutBox()">Cancel</button>
+      <button class="yes" onclick="doRealLogout()">Logout</button>
+    </div>
+  </div>
+</div>
+<script>
+const LANGS = {
+en:{profile:"Profile",myPoints:"My Points",balance:"Balance",tasksDone:"Tasks Done",myAccount:"My Account",myWallet:"My Wallet",myTasks:"My Tasks",done:"Done",editName:"Edit Name",settings:"Settings",logout:"Logout",home:"Home",tasks:"Tasks",wallet:"Wallet",noNotif:"No new notifications",notifOff:"Notifications OFF 🔕",logoutAsk:"Logout?"},
+ur:{profile:"پروفائل",myPoints:"میرے پوائنٹس",balance:"بیلنس",tasksDone:"مکمل کام",myAccount:"میرا اکاؤنٹ",myWallet:"میرا والیٹ",myTasks:"میرے کام",done:"مکمل",editName:"نام بدلیں",settings:"سیٹنگز",logout:"لاگ آؤٹ",home:"ہوم",tasks:"کام",wallet:"والیٹ",noNotif:"کوئی نئی اطلاع نہیں",notifOff:"اطلاعات آف 🔕",logoutAsk:"لاگ آؤٹ کریں؟"},
+hi:{profile:"प्रोफ़ाइल",myPoints:"मेरे पॉइंट्स",balance:"बैलेंस",tasksDone:"पूरे काम",myAccount:"मेरा अकाउंट",myWallet:"मेरा वॉलेट",myTasks:"मेरे काम",done:"पूरे",editName:"नाम बदलें",settings:"सेटिंग्स",logout:"लॉगआउट",home:"होम",tasks:"काम",wallet:"वॉलेट",noNotif:"कोई नया नोटिफ़िकेशन नहीं",notifOff:"नोटिफ़िकेशन ऑफ़ 🔕",logoutAsk:"लॉगआउट करें?"},
+ar:{profile:"الملف الشخصي",myPoints:"نقاطي",balance:"الرصيد",tasksDone:"مهام منجزة",myAccount:"حسابي",myWallet:"محفظتي",myTasks:"مهامي",done:"منجزة",editName:"تعديل الاسم",settings:"الإعدادات",logout:"تسجيل الخروج",home:"الرئيسية",tasks:"المهام",wallet:"المحفظة",noNotif:"لا إشعارات جديدة",notifOff:"الإشعارات متوقفة 🔕",logoutAsk:"تسجيل الخروج؟"},
+ps:{profile:"پروفایل",myPoints:"زما پوائنټونه",balance:"بیلانس",tasksDone:"بشپړ کارونه",myAccount:"زما حساب",myWallet:"زما والټ",myTasks:"زما کارونه",done:"بشپړ",editName:"نوم بدل کړئ",settings:"تنظیمات",logout:"وتل",home:"کور",tasks:"کارونه",wallet:"والټ",noNotif:"نوې خبرتیا نشته",notifOff:"خبرتیاوې بند 🔕",logoutAsk:"ووځئ؟"},
+bn:{profile:"প্রোফাইল",myPoints:"আমার পয়েন্ট",balance:"ব্যালেন্স",tasksDone:"শেষ কাজ",myAccount:"আমার অ্যাকাউন্ট",myWallet:"আমার ওয়ালেট",myTasks:"আমার কাজ",done:"শেষ",editName:"নাম বদলান",settings:"সেটিংস",logout:"লগআউট",home:"হোম",tasks:"কাজ",wallet:"ওয়ালেট",noNotif:"নতুন নোটিফিকেশন নেই",notifOff:"নোটিফিকেশন বন্ধ 🔕",logoutAsk:"লগআউট করবেন?"},
+es:{profile:"Perfil",myPoints:"Mis puntos",balance:"Saldo",tasksDone:"Tareas hechas",myAccount:"Mi cuenta",myWallet:"Mi billetera",myTasks:"Mis tareas",done:"Hechas",editName:"Editar nombre",settings:"Ajustes",logout:"Salir",home:"Inicio",tasks:"Tareas",wallet:"Billetera",noNotif:"Sin notificaciones",notifOff:"Notificaciones OFF 🔕",logoutAsk:"¿Salir?"},
+fr:{profile:"Profil",myPoints:"Mes points",balance:"Solde",tasksDone:"Tâches faites",myAccount:"Mon compte",myWallet:"Mon portefeuille",myTasks:"Mes tâches",done:"Faites",editName:"Modifier le nom",settings:"Paramètres",logout:"Déconnexion",home:"Accueil",tasks:"Tâches",wallet:"Portefeuille",noNotif:"Aucune notification",notifOff:"Notifications désactivées 🔕",logoutAsk:"Se déconnecter ?"},
+de:{profile:"Profil",myPoints:"Meine Punkte",balance:"Guthaben",tasksDone:"Aufgaben fertig",myAccount:"Mein Konto",myWallet:"Meine Wallet",myTasks:"Meine Aufgaben",done:"Fertig",editName:"Name bearbeiten",settings:"Einstellungen",logout:"Abmelden",home:"Start",tasks:"Aufgaben",wallet:"Wallet",noNotif:"Keine neuen Nachrichten",notifOff:"Benachrichtigungen AUS 🔕",logoutAsk:"Abmelden?"},
+tr:{profile:"Profil",myPoints:"Puanlarım",balance:"Bakiye",tasksDone:"Biten görevler",myAccount:"Hesabım",myWallet:"Cüzdanım",myTasks:"Görevlerim",done:"Bitti",editName:"Adı Düzenle",settings:"Ayarlar",logout:"Çıkış",home:"Ana Sayfa",tasks:"Görevler",wallet:"Cüzdan",noNotif:"Yeni bildirim yok",notifOff:"Bildirimler KAPALI 🔕",logoutAsk:"Çıkış yapılsın mı?"},
+ru:{profile:"Профиль",myPoints:"Мои баллы",balance:"Баланс",tasksDone:"Заданий сделано",myAccount:"Мой аккаунт",myWallet:"Мой кошелёк",myTasks:"Мои задания",done:"Сделано",editName:"Изменить имя",settings:"Настройки",logout:"Выйти",home:"Главная",tasks:"Задания",wallet:"Кошелёк",noNotif:"Нет новых уведомлений",notifOff:"Уведомления ВЫКЛ 🔕",logoutAsk:"Выйти?"},
+zh:{profile:"个人资料",myPoints:"我的积分",balance:"余额",tasksDone:"已完成任务",myAccount:"我的账户",myWallet:"我的钱包",myTasks:"我的任务",done:"已完成",editName:"编辑姓名",settings:"设置",logout:"退出登录",home:"首页",tasks:"任务",wallet:"钱包",noNotif:"没有新通知",notifOff:"通知已关闭 🔕",logoutAsk:"退出登录？"},
+ja:{profile:"プロフィール",myPoints:"マイポイント",balance:"残高",tasksDone:"完了タスク",myAccount:"マイアカウント",myWallet:"マイウォレット",myTasks:"マイタスク",done:"完了",editName:"名前を編集",settings:"設定",logout:"ログアウト",home:"ホーム",tasks:"タスク",wallet:"ウォレット",noNotif:"新しい通知はありません",notifOff:"通知オフ 🔕",logoutAsk:"ログアウトしますか？"},
+ko:{profile:"프로필",myPoints:"내 포인트",balance:"잔액",tasksDone:"완료한 작업",myAccount:"내 계정",myWallet:"내 지갑",myTasks:"내 작업",done:"완료",editName:"이름 편집",settings:"설정",logout:"로그아웃",home:"홈",tasks:"작업",wallet:"지갑",noNotif:"새 알림 없음",notifOff:"알림 꺼짐 🔕",logoutAsk:"로그아웃할까요?"},
+pt:{profile:"Perfil",myPoints:"Meus pontos",balance:"Saldo",tasksDone:"Tarefas feitas",myAccount:"Minha conta",myWallet:"Minha carteira",myTasks:"Minhas tarefas",done:"Feitas",editName:"Editar nome",settings:"Configurações",logout:"Sair",home:"Início",tasks:"Tarefas",wallet:"Carteira",noNotif:"Sem notificações",notifOff:"Notificações OFF 🔕",logoutAsk:"Sair?"},
+id:{profile:"Profil",myPoints:"Poin Saya",balance:"Saldo",tasksDone:"Tugas Selesai",myAccount:"Akun Saya",myWallet:"Dompet Saya",myTasks:"Tugas Saya",done:"Selesai",editName:"Edit Nama",settings:"Pengaturan",logout:"Keluar",home:"Beranda",tasks:"Tugas",wallet:"Dompet",noNotif:"Tidak ada notifikasi baru",notifOff:"Notifikasi OFF 🔕",logoutAsk:"Keluar?"}
+};
+let lang = localStorage.getItem("taskhive_lang") || "en";
+if(!LANGS[lang]) lang = "en";
+// CONNECTED TO DASHBOARD + TASKS - Same storage, same money everywhere
+function getPoints(){
+  let p = Number(localStorage.getItem("taskhive_points")||localStorage.getItem("thPoints")||0);
+  // If both keys exist and are different, keep the bigger one (latest earning)
+  let p2 = Number(localStorage.getItem("thPoints")||0);
+  let p1 = Number(localStorage.getItem("taskhive_points")||0);
+  p = Math.max(p1,p2);
+  return p;
+}
+function getDoneCount(){
+  let adminTasks = JSON.parse(localStorage.getItem('thAdminTasks')||'[]');
+  let c = 0;
+  adminTasks.forEach((t,i)=>{ if(localStorage.getItem("task_done_"+i)==="1") c++; });
+  // Bonus claimed also counts as 1 done
+  if(localStorage.getItem('thBonusClaimed')==='yes') c = Math.max(c, c);
+  return c;
+}
+let points = getPoints();
+let rate = 10;
+let done = getDoneCount();
+let name = localStorage.getItem("taskhive_name") || "hello";
+let email = localStorage.getItem("taskhive_email") || "user@example.com";
+let notif = localStorage.getItem("taskhive_notif") !== "off";
+function t(k){ return (LANGS[lang] && LANGS[lang][k]) || LANGS.en[k] || k; }
+function shortNum(n){
+  if(n >= 1e12) return trimNum(n/1e12) + "T";
+  if(n >= 1e9)  return trimNum(n/1e9) + "B";
+  if(n >= 1e6)  return trimNum(n/1e6) + "M";
+  if(n >= 1000) return trimNum(n/1000) + "K";
+  return n.toFixed(2);
+}
+function trimNum(x){ return x.toFixed(1).replace(/\.0$/,""); }
+function fitText(){
+  document.querySelectorAll(".fit").forEach(el=>{
+    let size = 20;
+    el.style.fontSize = size + "px";
+    while(el.scrollWidth > el.clientWidth && size > 11){ size--; el.style.fontSize = size + "px"; }
+  });
+}
+function applyLang(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.documentElement.lang = lang;
+  document.documentElement.dir = ["ur","ar","ps"].includes(lang) ? "rtl" : "ltr";
+  fitText();
+}
+function update(){
+  // Har dafa fresh load karo - taake Dashboard wala paisa yahan bhi dikhe
+  points = getPoints();
+  done = getDoneCount();
+  let bal = points / 10;
+  document.getElementById("points").textContent = points >= 100000 ? shortNum(points) : points.toLocaleString();
+  document.querySelectorAll(".balance").forEach(e => e.textContent = bal.toFixed(2));
+  document.getElementById("doneCount").textContent = done;
+  document.getElementById("doneBadge").textContent = done;
+  document.getElementById("userName").textContent = name;
+  document.getElementById("userEmail").textContent = email;
+  let photo = localStorage.getItem("taskhive_photo");
+  document.getElementById("avatar").innerHTML = photo ? '<img src="' + photo + '">' : name.charAt(0).toUpperCase();
+  document.getElementById("bell").classList.toggle("on", notif);
+  let theme = localStorage.getItem("taskhive_theme");
+  if(theme) document.getElementById("phone").style.backgroundImage = "linear-gradient(#07090bcc,#07090bcc),url(" + theme + ")";
+  fitText();
+}
+function bellTap(){ toast(notif ? t("noNotif") : t("notifOff")); }
+function logout(){
+  document.getElementById("logoutTitle").textContent = t("logoutAsk");
+  document.getElementById("logoutBg").classList.add("show");
+}
+function hideLogoutBox(){
+  document.getElementById("logoutBg").classList.remove("show");
+}
+function doRealLogout(){
+  localStorage.removeItem("loggedIn");
+  localStorage.removeItem("thLogged");
+  location.href = "login.html";
+}
+let timer;
+function toast(msg){
+  let el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(timer);
+  timer = setTimeout(()=>el.classList.remove("show"), 2600);
+}
+applyLang();
+update();
+window.addEventListener("resize", fitText);
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase.js"></script>
+</body>
+</html>
+
