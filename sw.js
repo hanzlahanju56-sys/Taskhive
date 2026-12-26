@@ -2,7 +2,7 @@ const CACHE = "taskhive-v1";
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE).then((c) =>
-      c.addAll(["./", "./index.html", "./login.html", "./dashboard.html", "./manifest.json", "./logo.jpg"])
+      c.addAll(["./", "./index.html", "./login.html", "./dashboard.html", "./manifest.json", "./logo2.jpg"])
     )
   );
   self.skipWaiting();
